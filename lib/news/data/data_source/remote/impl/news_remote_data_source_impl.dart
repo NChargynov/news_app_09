@@ -5,7 +5,7 @@ import 'package:news_app/news/data/model/news_article_model.dart';
 
 abstract final class _ApiPath {
   static const String news =
-      "v2/top-headlines?country=us&category=business";
+      "v2/everything?q=tesla&from=2026-11-12&sortBy=publishedAt";
   static const String apiKey = "9941da606ad2474c8a3c60939772cada";
 }
 
