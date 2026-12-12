@@ -3,6 +3,7 @@
 *.log
 *.pyc
 *.swp
+*.config.dart
 .DS_Store
 .atom/
 .build/
