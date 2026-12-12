@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:news_app/core/di/service_locator.dart';
 import 'package:news_app/news/ui/bloc/news_bloc.dart';
 import 'package:news_app/news/ui/bloc/news_event.dart';
 import 'package:news_app/news/ui/bloc/news_state.dart';
 import 'package:news_app/news/ui/widgets/news_tile.dart';
 
 class NewsPage extends StatefulWidget {
-  const NewsPage({super.key, required this.newsBloc});
-
-  final NewsBloc newsBloc;
+  const NewsPage({super.key});
 
   @override
   State<NewsPage> createState() => _NewsPageState();
@@ -18,7 +17,7 @@ class _NewsPageState extends State<NewsPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => widget.newsBloc..add(GetNewsEvent()),
+      create: (_) => getIt<NewsBloc>()..add(GetNewsEvent()),
       child: Scaffold(
         body: SafeArea(
           child: BlocBuilder<NewsBloc, NewsState>(
