@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:news_app/news/domain/usecase/get_news_articles_use_case.dart';
 import 'package:news_app/news/ui/bloc/news_event.dart';
 import 'package:news_app/news/ui/bloc/news_state.dart';
 
+@injectable
 class NewsBloc extends Bloc<NewsEvent, NewsState> {
   NewsBloc({required this.getNewsArticlesUseCase}) : super(NewsInitial()) {
     on<GetNewsEvent>(_getNewsEvent);

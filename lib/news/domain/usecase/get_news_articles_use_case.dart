@@ -1,7 +1,9 @@
+import 'package:injectable/injectable.dart';
 import 'package:news_app/news/data/model/news_article_model.dart';
 import 'package:news_app/news/domain/entity/news_article_entity.dart';
 import 'package:news_app/news/domain/repo/news_repo.dart';
 
+@LazySingleton()
 class GetNewsArticlesUseCase {
   const GetNewsArticlesUseCase({required this.repo});
 
