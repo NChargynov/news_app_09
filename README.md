@@ -19,6 +19,8 @@ dart run build_runner build
 
 Последняя команда создаёт `lib/core/di/service_locator.config.dart`. Этот файл исключён из Git и нужен для запуска приложения. Повторяйте генерацию после изменения регистраций `injectable`.
 
+Навигацию ведёт AutoRoute. Маршруты описаны в [AppRouter](lib/core/router/app_router.dart), а сгенерированный `app_router.gr.dart` хранится в Git. После изменения маршрутов или аргументов экранов запустите `dart run build_runner build` и сохраните обновлённый файл вместе с исходниками.
+
 ### 2. Настройте NewsAPI
 
 Для загрузки статей нужен [ключ NewsAPI](https://newsapi.org/register). В текущей версии ключ и параметры запроса заданы в классе `_ApiPath` в [news_remote_data_source_impl.dart](lib/news/data/data_source/remote/impl/news_remote_data_source_impl.dart). Укажите свой ключ в `_ApiPath.apiKey` локально и не добавляйте его в коммит.

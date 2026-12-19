@@ -1,0 +1,25 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:injectable/injectable.dart';
+import 'package:news_app/core/router/app_router.gr.dart';
+import 'package:news_app/news/ui/page/news_details_page.dart';
+import 'package:news_app/news/ui/page/news_page.dart';
+
+@AutoRouterConfig(replaceInRouteName: 'Page,Route')
+@lazySingleton
+class AppRouter extends RootStackRouter {
+  late final routerConfig = config(
+    deepLinkBuilder: (link) {
+      // The details page needs the article selected in the feed.
+      if (link.matches.any((match) => match.name == NewsDetailsRoute.name)) {
+        return DeepLink.defaultPath;
+      }
+      return link;
+    },
+  );
+
+  @override
+  List<AutoRoute> get routes => [
+    AutoRoute(page: NewsRoute.page, path: NewsPage.routePath, initial: true),
+    AutoRoute(page: NewsDetailsRoute.page, path: NewsDetailsPage.routePath),
+  ];
+}

@@ -1,12 +1,13 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:news_app/core/di/service_locator.dart';
+import 'package:news_app/core/router/app_router.gr.dart';
 import 'package:news_app/news/domain/entity/news_article_entity.dart';
 import 'package:news_app/news/ui/bloc/news_bloc.dart';
 import 'package:news_app/news/ui/bloc/news_event.dart';
 import 'package:news_app/news/ui/bloc/news_state.dart';
-import 'package:news_app/news/ui/page/news_details_page.dart';
 import 'package:news_app/news/ui/widgets/news_tile.dart';
 
 const _ink = Color(0xFF232323);
@@ -17,8 +18,11 @@ double _lineHeight(BuildContext context, double fontSize, double height) {
   return MediaQuery.textScalerOf(context).scale(fontSize) * height / fontSize;
 }
 
+@RoutePage()
 class NewsPage extends StatelessWidget {
   const NewsPage({super.key});
+
+  static const routePath = '/';
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +52,8 @@ class _ExploreNewsState extends State<_ExploreNews> {
 
   void _openArticle(NewsArticleEntity article, Object coverTag) {
     FocusScope.of(context).unfocus();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => NewsDetailsPage(article: article, coverTag: coverTag),
-      ),
+    context.router.push(
+      NewsDetailsRoute(article: article, coverTag: coverTag),
     );
   }
 

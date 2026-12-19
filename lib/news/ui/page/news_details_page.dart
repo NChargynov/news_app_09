@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:news_app/news/domain/entity/news_article_entity.dart';
@@ -26,7 +27,10 @@ const _months = [
   'December',
 ];
 
+@RoutePage()
 class NewsDetailsPage extends StatelessWidget {
+  static const routePath = '/news/details';
+
   const NewsDetailsPage({
     super.key,
     required this.article,
@@ -84,7 +88,7 @@ class NewsDetailsPage extends StatelessWidget {
                 label: 'Close details',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.maybePop(context),
+                  onTap: () => context.router.maybePop(),
                   child: SizedBox(
                     height: 120,
                     child: Align(
@@ -206,7 +210,7 @@ class NewsDetailsPage extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             alignment: Alignment.centerLeft,
                             icon: SvgPicture.asset('assets/icons/back.svg'),
-                            onPressed: () => Navigator.maybePop(context),
+                            onPressed: () => context.router.maybePop(),
                           ),
                         ),
                       ],
