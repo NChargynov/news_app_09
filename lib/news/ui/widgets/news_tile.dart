@@ -2,68 +2,111 @@ import 'package:flutter/material.dart';
 import 'package:news_app/news/domain/entity/news_article_entity.dart';
 
 class NewsTile extends StatelessWidget {
-  const NewsTile({super.key, required this.article});
+  const NewsTile({
+    super.key,
+    required this.article,
+    required this.coverTag,
+    required this.featured,
+    required this.onTap,
+  });
 
   final NewsArticleEntity article;
+  final Object coverTag;
+  final bool featured;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (article.urlToImage.isNotEmpty)
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                article.urlToImage,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const ColoredBox(
-                  color: Color(0xFFE6E8EF),
-                  child: Center(child: Icon(Icons.image_not_supported)),
+    return SizedBox(
+      width: featured ? 140 : 100,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          label: featured ? article.title : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: featured ? 220 : 160,
+                width: double.infinity,
+                child: Hero(
+                  tag: coverTag,
+                  transitionOnUserGestures: true,
+                  child: NewsCover(imageUrl: article.urlToImage),
                 ),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              if (!featured) ...[
+                const SizedBox(height: 15),
                 Text(
                   article.title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    height: 15 / 12,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 5),
                 Text(
-                  article.description,
-                  maxLines: 3,
+                  article.author,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        article.author,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(article.publishedAt, style: textTheme.bodySmall),
-                  ],
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w300,
+                    height: 13 / 11,
+                  ),
                 ),
               ],
-            ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NewsCover extends StatelessWidget {
+  const NewsCover({super.key, required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(4));
+    const placeholder = ColoredBox(
+      color: Color(0xFFEDEDED),
+      child: Center(
+        child: Icon(Icons.image_outlined, color: Color(0xFF9F9F9F)),
+      ),
+    );
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x40000000),
+            offset: Offset(0, 4),
+            blurRadius: 15,
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: imageUrl.isEmpty
+            ? placeholder
+            : Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => placeholder,
+              ),
       ),
     );
   }
