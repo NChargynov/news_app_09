@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:news_app/core/di/service_locator.dart';
 import 'package:news_app/core/router/app_router.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
 import 'package:news_app/main.dart';
+import 'package:news_app/navigation/ui/page/favourites_page.dart';
+import 'package:news_app/navigation/ui/page/menu_page.dart';
+import 'package:news_app/navigation/ui/widgets/main_bottom_navigation.dart';
 import 'package:news_app/news/data/model/news_article_model.dart';
 import 'package:news_app/news/domain/repo/news_repo.dart';
 import 'package:news_app/news/domain/usecase/get_news_articles_use_case.dart';
@@ -60,7 +64,7 @@ void main() {
 
     await tester.pumpWidget(MyApp(router: router));
     await tester.pumpAndSettle();
-    expect(router.current.name, NewsRoute.name);
+    expect(router.topRoute.name, NewsRoute.name);
 
     final rows = find.byWidgetPredicate(
       (widget) =>
@@ -120,6 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     final details = find.byType(NewsDetailsPage);
     expect(router.current.name, NewsDetailsRoute.name);
+    expect(find.byType(MainBottomNavigation), findsNothing);
     final detailHero = find.descendant(
       of: details,
       matching: find.byType(Hero),
@@ -140,7 +145,7 @@ void main() {
     expect(inFlightCover, findsOneWidget);
     expect(tester.getSize(inFlightCover).width, inExclusiveRange(100, 200));
     await tester.pumpAndSettle();
-    expect(router.current.name, NewsRoute.name);
+    expect(router.topRoute.name, NewsRoute.name);
     expect(details, findsNothing);
     expect(article, findsOneWidget);
     expect(repo.requests, 1);
@@ -167,7 +172,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(router.current.name, NewsRoute.name);
+    expect(router.topRoute.name, NewsRoute.name);
     expect(tester.getTopLeft(title), previousPosition);
     expect(repo.requests, 1);
   });
@@ -181,8 +186,65 @@ void main() {
     await tester.pumpWidget(MyApp(router: router));
     await tester.pumpAndSettle();
 
-    expect(router.current.name, NewsRoute.name);
+    expect(router.topRoute.name, NewsRoute.name);
     expect(find.byType(NewsPage), findsOneWidget);
     expect(find.byType(NewsDetailsPage), findsNothing);
+  });
+
+  testWidgets('bottom navigation opens all tabs and keeps the feed search', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MyApp(router: router));
+    await tester.pumpAndSettle();
+
+    final nav = find.byType(MainBottomNavigation);
+    final explore = find.bySemanticsLabel('Explore');
+    final favourite = find.bySemanticsLabel('Favourite');
+    final menu = find.bySemanticsLabel('Menu');
+    Finder iconIn(Finder item) =>
+        find.descendant(of: item, matching: find.byType(SvgPicture));
+
+    expect(tester.getRect(nav), const Rect.fromLTWH(0, 712, 375, 100));
+    expect(tester.getRect(explore), const Rect.fromLTWH(30, 737, 155, 50));
+    expect(
+      tester.getRect(iconIn(explore)),
+      const Rect.fromLTWH(50, 747, 30, 30),
+    );
+
+    await tester.enterText(find.byType(TextField), 'Article 5');
+    await tester.pumpAndSettle();
+    await tester.tap(favourite);
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, FavouritesRoute.name);
+    expect(find.byType(FavouritesPage), findsOneWidget);
+    expect(find.byType(NewsPage), findsNothing);
+    expect(tester.getRect(favourite), const Rect.fromLTWH(110, 737, 164, 50));
+    expect(
+      tester.getRect(iconIn(favourite)),
+      const Rect.fromLTWH(130, 747, 30, 30),
+    );
+
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, MenuRoute.name);
+    expect(find.byType(MenuPage), findsOneWidget);
+    expect(find.byType(FavouritesPage), findsNothing);
+    expect(tester.getRect(menu), const Rect.fromLTWH(217, 737, 128, 50));
+    expect(tester.getRect(iconIn(menu)), const Rect.fromLTWH(237, 747, 30, 30));
+
+    await tester.tap(explore);
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, NewsRoute.name);
+    expect(find.byType(NewsTile), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'Article 5',
+    );
+    expect(repo.requests, 1);
   });
 }

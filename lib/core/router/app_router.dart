@@ -1,6 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:injectable/injectable.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
+import 'package:news_app/navigation/ui/page/favourites_page.dart';
+import 'package:news_app/navigation/ui/page/main_tabs_page.dart';
+import 'package:news_app/navigation/ui/page/menu_page.dart';
 import 'package:news_app/news/ui/page/news_details_page.dart';
 import 'package:news_app/news/ui/page/news_page.dart';
 
@@ -19,7 +22,20 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
-    AutoRoute(page: NewsRoute.page, path: NewsPage.routePath, initial: true),
+    AutoRoute(
+      page: MainTabsRoute.page,
+      path: MainTabsPage.routePath,
+      initial: true,
+      children: [
+        AutoRoute(
+          page: NewsRoute.page,
+          path: NewsPage.routePath,
+          initial: true,
+        ),
+        AutoRoute(page: FavouritesRoute.page, path: FavouritesPage.routePath),
+        AutoRoute(page: MenuRoute.page, path: MenuPage.routePath),
+      ],
+    ),
     AutoRoute(page: NewsDetailsRoute.page, path: NewsDetailsPage.routePath),
   ];
 }

@@ -22,7 +22,7 @@ double _lineHeight(BuildContext context, double fontSize, double height) {
 class NewsPage extends StatelessWidget {
   const NewsPage({super.key});
 
-  static const routePath = '/';
+  static const routePath = '';
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class _ExploreNewsState extends State<_ExploreNews> {
 
   void _openArticle(NewsArticleEntity article, Object coverTag) {
     FocusScope.of(context).unfocus();
-    context.router.push(
+    context.router.root.push(
       NewsDetailsRoute(article: article, coverTag: coverTag),
     );
   }
