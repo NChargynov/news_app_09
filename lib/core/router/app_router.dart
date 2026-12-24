@@ -1,11 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:injectable/injectable.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
+import 'package:news_app/feature/news/ui/page/news_details_page.dart';
+import 'package:news_app/feature/news/ui/page/news_page.dart';
 import 'package:news_app/navigation/ui/page/favourites_page.dart';
 import 'package:news_app/navigation/ui/page/main_tabs_page.dart';
 import 'package:news_app/navigation/ui/page/menu_page.dart';
-import 'package:news_app/news/ui/page/news_details_page.dart';
-import 'package:news_app/news/ui/page/news_page.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 @lazySingleton

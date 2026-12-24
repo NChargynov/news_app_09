@@ -4,17 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:news_app/core/di/service_locator.dart';
 import 'package:news_app/core/router/app_router.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
+import 'package:news_app/feature/news/data/model/news_article_model.dart';
+import 'package:news_app/feature/news/domain/repo/news_repo.dart';
+import 'package:news_app/feature/news/domain/usecase/get_news_articles_use_case.dart';
+import 'package:news_app/feature/news/ui/bloc/news_bloc.dart';
+import 'package:news_app/feature/news/ui/page/news_details_page.dart';
+import 'package:news_app/feature/news/ui/page/news_page.dart';
+import 'package:news_app/feature/news/ui/widgets/news_tile.dart';
 import 'package:news_app/main.dart';
 import 'package:news_app/navigation/ui/page/favourites_page.dart';
 import 'package:news_app/navigation/ui/page/menu_page.dart';
 import 'package:news_app/navigation/ui/widgets/main_bottom_navigation.dart';
-import 'package:news_app/news/data/model/news_article_model.dart';
-import 'package:news_app/news/domain/repo/news_repo.dart';
-import 'package:news_app/news/domain/usecase/get_news_articles_use_case.dart';
-import 'package:news_app/news/ui/bloc/news_bloc.dart';
-import 'package:news_app/news/ui/page/news_details_page.dart';
-import 'package:news_app/news/ui/page/news_page.dart';
-import 'package:news_app/news/ui/widgets/news_tile.dart';
 
 class _NewsRepo implements NewsRepo {
   int requests = 0;

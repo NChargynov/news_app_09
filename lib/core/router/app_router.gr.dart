@@ -12,12 +12,13 @@
 
 import 'package:auto_route/auto_route.dart' as _i6;
 import 'package:flutter/widgets.dart' as _i7;
+import 'package:news_app/feature/news/domain/entity/news_article_entity.dart'
+    as _i8;
+import 'package:news_app/feature/news/ui/page/news_details_page.dart' as _i4;
+import 'package:news_app/feature/news/ui/page/news_page.dart' as _i5;
 import 'package:news_app/navigation/ui/page/favourites_page.dart' as _i1;
 import 'package:news_app/navigation/ui/page/main_tabs_page.dart' as _i2;
 import 'package:news_app/navigation/ui/page/menu_page.dart' as _i3;
-import 'package:news_app/news/domain/entity/news_article_entity.dart' as _i8;
-import 'package:news_app/news/ui/page/news_details_page.dart' as _i4;
-import 'package:news_app/news/ui/page/news_page.dart' as _i5;
 
 /// generated route for
 /// [_i1.FavouritesPage]

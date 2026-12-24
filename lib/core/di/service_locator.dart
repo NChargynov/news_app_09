@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
@@ -8,7 +9,6 @@ import 'service_locator.config.dart';
 
 final getIt = GetIt.instance;
 
-
 @InjectableInit()
 Future<void> setupServiceLocator() async => getIt.init();
 
@@ -16,6 +16,9 @@ Future<void> setupServiceLocator() async => getIt.init();
 abstract class AppModule {
   @singleton
   Talker get talker => TalkerFlutter.init();
+
+  @singleton
+  FlutterSecureStorage get flutterSecureStorage => FlutterSecureStorage();
 
   @singleton
   Dio dio() {

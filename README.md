@@ -23,7 +23,7 @@ dart run build_runner build
 
 ### 2. Настройте NewsAPI
 
-Для загрузки статей нужен [ключ NewsAPI](https://newsapi.org/register). В текущей версии ключ и параметры запроса заданы в классе `_ApiPath` в [news_remote_data_source_impl.dart](lib/news/data/data_source/remote/impl/news_remote_data_source_impl.dart). Укажите свой ключ в `_ApiPath.apiKey` локально и не добавляйте его в коммит.
+Для загрузки статей нужен [ключ NewsAPI](https://newsapi.org/register). В текущей версии ключ и параметры запроса заданы в классе `_ApiPath` в [news_remote_data_source_impl.dart](lib/feature/news/data/data_source/remote/impl/news_remote_data_source_impl.dart). Укажите свой ключ в `_ApiPath.apiKey` локально и не добавляйте его в коммит.
 
 В `_ApiPath.news` задан запрос без ключа. При отправке Dio добавляет ключ отдельным параметром `apiKey`.
 
@@ -51,9 +51,9 @@ flutter run
 | Где смотреть | Что происходит |
 | --- | --- |
 | [lib/core/di](lib/core/di) | `injectable` регистрирует зависимости в `get_it`. Модуль `AppModule` настраивает Dio и журнал HTTP-запросов Talker. |
-| [lib/news/data](lib/news/data) | `NewsRepoImpl` обращается к `NewsRemoteDataSourceImpl`. Источник выполняет GET-запрос и разбирает массив `articles` в список `NewsArticleModel`. |
-| [lib/news/domain](lib/news/domain) | `GetNewsArticlesUseCase` получает модели через `NewsRepo`, заменяет отсутствующие значения и возвращает список `NewsArticleEntity`. |
-| [lib/news/ui](lib/news/ui) | `NewsBloc` управляет состоянием экрана через `flutter_bloc`. `NewsPage` распределяет ответ по трём секциям, а `NewsTile` отображает отдельную статью. |
+| [lib/feature/news/data](lib/feature/news/data) | `NewsRepoImpl` обращается к `NewsRemoteDataSourceImpl`. Источник выполняет GET-запрос и разбирает массив `articles` в список `NewsArticleModel`. |
+| [lib/feature/news/domain](lib/feature/news/domain) | `GetNewsArticlesUseCase` получает модели через `NewsRepo`, заменяет отсутствующие значения и возвращает список `NewsArticleEntity`. |
+| [lib/feature/news/ui](lib/feature/news/ui) | `NewsBloc` управляет состоянием экрана через `flutter_bloc`. `NewsPage` распределяет ответ по трём секциям, а `NewsTile` отображает отдельную статью. |
 
 Во время запроса экран показывает индикатор загрузки (`NewsLoading`). При успехе (`NewsSuccess`) появляется лента или сообщение «Нет Данных», если список пуст. При ошибке (`NewsFailure`) пользователь видит сообщение «Ошибка запроса» с текстом исключения.
 
