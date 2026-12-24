@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:news_app/core/di/service_locator.dart';
 import 'package:news_app/core/router/app_router.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
+import 'package:news_app/feature/auth/domain/repo/auth_repo.dart';
+import 'package:news_app/feature/auth/domain/usecase/login_use_case.dart';
+import 'package:news_app/feature/auth/ui/bloc/auth_bloc.dart';
+import 'package:news_app/feature/auth/ui/page/login_page.dart';
 import 'package:news_app/feature/news/data/model/news_article_model.dart';
 import 'package:news_app/feature/news/domain/repo/news_repo.dart';
 import 'package:news_app/feature/news/domain/usecase/get_news_articles_use_case.dart';
@@ -36,6 +40,12 @@ class _NewsRepo implements NewsRepo {
   }
 }
 
+class _AuthRepo implements AuthRepo {
+  @override
+  Future<bool> auth(String login, String password) async =>
+      login == 'reader' && password == 'correct password';
+}
+
 void main() {
   late AppRouter router;
   late _NewsRepo repo;
@@ -54,6 +64,13 @@ void main() {
     );
   });
 
+  Future<void> pumpFeed(WidgetTester tester) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/home';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    await tester.pumpWidget(MyApp(router: router));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('splits the response and filters within the original sections', (
     tester,
   ) async {
@@ -62,8 +79,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MyApp(router: router));
-    await tester.pumpAndSettle();
+    await pumpFeed(tester);
     expect(router.topRoute.name, NewsRoute.name);
 
     final rows = find.byWidgetPredicate(
@@ -157,8 +173,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MyApp(router: router));
-    await tester.pumpAndSettle();
+    await pumpFeed(tester);
     final feed = find.byType(CustomScrollView);
     await tester.drag(feed, const Offset(0, -450));
     await tester.pumpAndSettle();
@@ -177,7 +192,7 @@ void main() {
     expect(repo.requests, 1);
   });
 
-  testWidgets('an incoming details URL without arguments opens the feed', (
+  testWidgets('an incoming details URL without arguments opens login', (
     tester,
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/news/details';
@@ -186,9 +201,45 @@ void main() {
     await tester.pumpWidget(MyApp(router: router));
     await tester.pumpAndSettle();
 
-    expect(router.topRoute.name, NewsRoute.name);
-    expect(find.byType(NewsPage), findsOneWidget);
+    expect(router.topRoute.name, LoginRoute.name);
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(find.byType(NewsDetailsPage), findsNothing);
+  });
+
+  testWidgets('login shows a failure and replaces the route on success', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.platformDispatcher.defaultRouteNameTestValue = '/';
+    await getIt.unregister<AuthBloc>();
+    getIt.registerFactory(
+      () => AuthBloc(loginUseCase: LoginUseCase(repo: _AuthRepo())),
+    );
+
+    await tester.pumpWidget(MyApp(router: router));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    final submit = find.widgetWithText(FilledButton, 'Войти');
+    expect(tester.getCenter(find.byType(Form)), const Offset(187.5, 406));
+
+    await tester.enterText(fields.first, ' reader ');
+    await tester.enterText(fields.last, 'wrong password');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Авторизация не пройдена'), findsOneWidget);
+    expect(router.topRoute.name, LoginRoute.name);
+
+    await tester.enterText(fields.last, 'correct password');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(router.topRoute.name, NewsRoute.name);
+    expect(find.byType(LoginPage), findsNothing);
+    expect(router.stack.map((page) => page.routeData.name), [
+      MainTabsRoute.name,
+    ]);
   });
 
   testWidgets('bottom navigation opens all tabs and keeps the feed search', (
@@ -199,8 +250,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MyApp(router: router));
-    await tester.pumpAndSettle();
+    await pumpFeed(tester);
 
     final nav = find.byType(MainBottomNavigation);
     final explore = find.bySemanticsLabel('Explore');

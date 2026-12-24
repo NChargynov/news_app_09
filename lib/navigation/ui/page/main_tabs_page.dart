@@ -7,7 +7,7 @@ import 'package:news_app/navigation/ui/widgets/main_bottom_navigation.dart';
 class MainTabsPage extends StatelessWidget {
   const MainTabsPage({super.key});
 
-  static const routePath = '/';
+  static const routePath = '/home';
 
   @override
   Widget build(BuildContext context) {

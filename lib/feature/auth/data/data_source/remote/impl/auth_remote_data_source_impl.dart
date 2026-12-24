@@ -15,7 +15,7 @@ abstract final class _Keys {
   static const String refreshToken = "refresh_token";
 }
 
-@LazySingleton(as: NewsRemoteDataSource)
+@LazySingleton(as: AuthRemoteDataSource)
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl({
     required this.secureStorageService,

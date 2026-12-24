@@ -23,8 +23,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final result = await loginUseCase.call(event.login, event.password);
       if (result) {
         emit(AuthSuccess(true));
+      }else{
+        emit(AuthFailure("Авторизация не пройдена"));
       }
-      emit(AuthFailure("Авторизация не пройдена"));
     } catch (e) {
       emit(AuthFailure("Авторизация не пройдена ${e.toString()}"));
     }
