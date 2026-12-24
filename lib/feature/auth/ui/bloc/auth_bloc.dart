@@ -27,7 +27,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(AuthFailure("Авторизация не пройдена"));
       }
     } catch (e) {
-      emit(AuthFailure("Авторизация не пройдена ${e.toString()}"));
+      emit(AuthFailure("Авторизация не пройдена"));
     }
   }
 }
