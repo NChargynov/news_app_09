@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "666453842996",
+    "project_id": "newsapp-09-a87c6",
+    "storage_bucket": "newsapp-09-a87c6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:666453842996:android:0e382bcdf9dc4e27d3be61",
+        "android_client_info": {
+          "package_name": "com.example.news_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASjfEvMgQnzNsGseJh78YuktbO_-Qndq0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
