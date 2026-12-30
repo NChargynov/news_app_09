@@ -8,13 +8,10 @@ import 'package:news_app/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await setupServiceLocator();
-
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
+  await setupServiceLocator();
 
   runApp(MyApp(router: getIt<AppRouter>()));
 }
