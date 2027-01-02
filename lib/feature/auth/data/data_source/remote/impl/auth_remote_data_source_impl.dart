@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:news_app/core/services/secure_storage/secure_storage_service.dart';
 import 'package:news_app/feature/auth/data/data_source/remote/api/auth_remote_data_source.dart';
-import 'package:news_app/feature/news/data/data_source/remote/api/news_remote_data_source.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -26,15 +25,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final Talker talker;
 
   @override
+  Future<String?> readAccessToken() =>
+      secureStorageService.read(_Keys.accessToken);
+
+  @override
   Future<bool> auth(String login, String password) async {
     final dio = Dio(BaseOptions(baseUrl: "https://geeks.free.beeceptor.com"));
     dio.interceptors.add(
       TalkerDioLogger(
         talker: talker,
         settings: const TalkerDioLoggerSettings(
-          printRequestData: true,
+          printRequestData: false,
           printRequestHeaders: false,
-          printResponseData: true,
+          printResponseData: false,
           printResponseMessage: true,
           printResponseHeaders: true,
           printResponseTime: true,
@@ -50,13 +53,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final refreshToken = response.data["refreshToken"];
       await secureStorageService.write(_Keys.accessToken, accessToken);
       await secureStorageService.write(_Keys.refreshToken, refreshToken);
-
-      print(
-        "ololo accessToken ${await secureStorageService.read(_Keys.accessToken)}",
-      );
-      print(
-        "ololo refreshToken ${await secureStorageService.read(_Keys.refreshToken)}",
-      );
 
       return true;
     }

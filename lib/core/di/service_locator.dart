@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
+import 'package:news_app/feature/auth/domain/repo/auth_repo.dart';
+import 'package:news_app/feature/auth/domain/usecase/check_auth_use_case.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -16,15 +18,18 @@ Future<void> setupServiceLocator() async => getIt.init();
 
 @module
 abstract class AppModule {
+  @lazySingleton
+  CheckAuthUseCase checkAuthUseCase(AuthRepo repo) => CheckAuthUseCase(repo);
+
   @singleton
   Talker get talker => TalkerFlutter.init();
 
-  @singleton
+  @lazySingleton
   FirebaseMessaging get firebaseMessaging => FirebaseMessaging.instance;
 
   @singleton
-  FlutterLocalNotificationsPlugin get localNotifications => FlutterLocalNotificationsPlugin();
-
+  FlutterLocalNotificationsPlugin get localNotifications =>
+      FlutterLocalNotificationsPlugin();
 
   @singleton
   FlutterSecureStorage get flutterSecureStorage => FlutterSecureStorage();

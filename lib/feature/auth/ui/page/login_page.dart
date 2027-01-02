@@ -11,7 +11,7 @@ import 'package:news_app/feature/auth/ui/bloc/auth_state.dart';
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
-  static const routePath = '/';
+  static const routePath = '/login';
 
   @override
   Widget build(BuildContext context) {
