@@ -3,10 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 @RoutePage()
-class MenuPage extends StatelessWidget {
+class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
 
   static const routePath = 'menu';
+
+  @override
+  State<MenuPage> createState() => _MenuPageState();
+}
+
+class _MenuPageState extends State<MenuPage> {
+
+  bool _animated = false;
+
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +28,75 @@ class MenuPage extends StatelessWidget {
           child: Center(
             child: Column(
               children: [
-                const _CatAnimation(),
-                Expanded(
-                  child: Lottie.asset("assets/animation/champions.json"),
-                ),
                 Expanded(
                   child: Lottie.asset("assets/animation/cosmic_cat.json"),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      _animated = !_animated;
+                    });
+                  },
+                  child: Text("Анимация"),
+                ),
+                AnimatedAlign(
+                  curve: Curves.easeOutBack,
+                  alignment: _animated
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  duration: Duration(milliseconds: 800),
+                  child: Icon(Icons.open_with, size: 80),
+                ),
+                AnimatedContainer(
+                  width: _animated ? 110 : 50,
+                  height: _animated ? 50 : 110,
+                  duration: Duration(milliseconds: 800),
+                  decoration: BoxDecoration(
+                    color: _animated
+                        ? const Color(0xFF27AE60)
+                        : const Color(0xFFF2994A),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                SizedBox(height: 10),
+                AnimatedRotation(
+                  curve: Curves.easeOutCubic,
+                  turns: _animated ? 0.5 : 0,
+                  duration: Duration(milliseconds: 800),
+                  child: Container(
+                    color: Colors.red,
+                    width: 50,
+                    height: 40,
+                    child: Icon(Icons.auto_awesome),
+                  ),
+                ),
+                SizedBox(height: 10),
+                AnimatedScale(
+                  curve: Curves.easeOutCubic,
+                  scale: _animated ? 1 : 0.5,
+                  duration: Duration(milliseconds: 800),
+                  child: Container(color: Colors.green, height: 100, width: 100),
+                ),
+                SizedBox(height: 10),
+                AnimatedCrossFade(
+                  firstChild: Container(
+                    color: Color(0xFFEB5757),
+                    child: Icon(Icons.person_outline, size: 40),
+                  ),
+                  secondChild: Container(
+                    color: Color(0xFF56CCF2),
+                    child: Icon(Icons.check_circle_outline, size: 40),
+                  ),
+                  crossFadeState: _animated
+                      ? CrossFadeState.showFirst
+                      : CrossFadeState.showSecond,
+                  duration: Duration(milliseconds: 800),
+                ),
+                SizedBox(height: 10),
+                AnimatedOpacity(
+                  opacity: _animated ? 1 : 0,
+                  duration: Duration(milliseconds: 800),
+                  child: Icon(Icons.visibility_outlined, size: 50),
                 ),
               ],
             ),
