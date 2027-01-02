@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:news_app/navigation/ui/widgets/wave_animation.dart';
 
 @RoutePage()
 class MenuPage extends StatefulWidget {
@@ -13,9 +14,7 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
-
   bool _animated = false;
-
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +24,11 @@ class _MenuPageState extends State<MenuPage> {
         minimum: const EdgeInsets.only(bottom: 100),
         child: TickerMode(
           enabled: tabs == null || tabs.current == context.routeData,
-          child: Center(
+          child: SingleChildScrollView(
             child: Column(
               children: [
-                Expanded(
+                SizedBox(
+                  height: 140,
                   child: Lottie.asset("assets/animation/cosmic_cat.json"),
                 ),
                 ElevatedButton(
@@ -39,6 +39,8 @@ class _MenuPageState extends State<MenuPage> {
                   },
                   child: Text("Анимация"),
                 ),
+                const SizedBox(height: 10),
+                WaveAnimation(raised: _animated),
                 AnimatedAlign(
                   curve: Curves.easeOutBack,
                   alignment: _animated
@@ -75,7 +77,11 @@ class _MenuPageState extends State<MenuPage> {
                   curve: Curves.easeOutCubic,
                   scale: _animated ? 1 : 0.5,
                   duration: Duration(milliseconds: 800),
-                  child: Container(color: Colors.green, height: 100, width: 100),
+                  child: Container(
+                    color: Colors.green,
+                    height: 100,
+                    width: 100,
+                  ),
                 ),
                 SizedBox(height: 10),
                 AnimatedCrossFade(

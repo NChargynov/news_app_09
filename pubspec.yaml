@@ -88,6 +88,9 @@ flutter:
     - assets/animation/
     - assets/fonts/OFL-Montserrat.txt
 
+  shaders:
+    - shaders/wave.frag
+
   fonts:
     - family: Montserrat
       fonts:
