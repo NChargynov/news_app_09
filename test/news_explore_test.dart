@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:news_app/core/di/service_locator.dart';
 import 'package:news_app/core/router/app_router.dart';
 import 'package:news_app/core/router/app_router.gr.dart';
 import 'package:news_app/feature/auth/domain/repo/auth_repo.dart';
-import 'package:news_app/feature/auth/domain/usecase/login_use_case.dart';
-import 'package:news_app/feature/auth/ui/bloc/auth_bloc.dart';
 import 'package:news_app/feature/auth/ui/page/login_page.dart';
+import 'package:news_app/feature/auth/ui/page/splash_page.dart';
 import 'package:news_app/feature/news/data/model/news_article_model.dart';
 import 'package:news_app/feature/news/domain/repo/news_repo.dart';
 import 'package:news_app/feature/news/domain/usecase/get_news_articles_use_case.dart';
@@ -42,6 +42,9 @@ class _NewsRepo implements NewsRepo {
 
 class _AuthRepo implements AuthRepo {
   @override
+  Future<String?> readAccessToken() async => null;
+
+  @override
   Future<bool> auth(String login, String password) async =>
       login == 'reader' && password == 'correct password';
 }
@@ -52,6 +55,7 @@ void main() {
 
   setUp(() async {
     addTearDown(getIt.reset);
+    FlutterSecureStorage.setMockInitialValues({});
     await setupServiceLocator();
     router = getIt<AppRouter>();
     expect(getIt<AppRouter>(), same(router));
@@ -65,11 +69,32 @@ void main() {
   });
 
   Future<void> pumpFeed(WidgetTester tester) async {
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test-token'});
+    await tester.pumpWidget(MyApp(router: router));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'saved token opens the feed without keeping splash on the stack',
+    (tester) async {
+      await pumpFeed(tester);
+      expect(router.topRoute.name, NewsRoute.name);
+      expect(router.stack.single.routeData.name, MainTabsRoute.name);
+      expect(find.byType(LoginPage), findsNothing);
+    },
+  );
+
+  testWidgets('blank token cannot open the feed via a startup link', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({'access_token': '   '});
     tester.platformDispatcher.defaultRouteNameTestValue = '/home';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(MyApp(router: router));
     await tester.pumpAndSettle();
-  }
+    expect(router.stack.single.routeData.name, LoginRoute.name);
+    expect(repo.requests, 0);
+  });
 
   testWidgets('splits the response and filters within the original sections', (
     tester,
@@ -214,12 +239,12 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.platformDispatcher.defaultRouteNameTestValue = '/';
-    await getIt.unregister<AuthBloc>();
-    getIt.registerFactory(
-      () => AuthBloc(loginUseCase: LoginUseCase(repo: _AuthRepo())),
-    );
+    await getIt.unregister<AuthRepo>();
+    getIt.registerSingleton<AuthRepo>(_AuthRepo());
 
     await tester.pumpWidget(MyApp(router: router));
+    await tester.pump();
+    expect(find.byType(SplashPage), findsOneWidget);
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
     final submit = find.widgetWithText(FilledButton, 'Войти');
@@ -280,7 +305,9 @@ void main() {
     );
 
     await tester.tap(menu);
-    await tester.pumpAndSettle();
+    // The menu has a looping Lottie animation.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(router.topRoute.name, MenuRoute.name);
     expect(find.byType(MenuPage), findsOneWidget);
     expect(find.byType(FavouritesPage), findsNothing);

@@ -17,7 +17,7 @@ class AuthLoading extends AuthState {
 }
 
 class AuthSuccess extends AuthState {
-  const AuthSuccess(this.isAuth);
+  const AuthSuccess({required this.isAuth});
 
   final bool isAuth;
 

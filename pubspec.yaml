@@ -58,6 +58,7 @@ dependencies:
   flutter_local_notifications: ^23.2.0
 
   lottie: ^3.8.2
+  rive: ^0.15.0
 
 dev_dependencies:
   flutter_test:
