@@ -57,6 +57,8 @@ dependencies:
   # На Android этот пакет требует core library desugaring в build.gradle.kts.
   flutter_local_notifications: ^23.2.0
 
+  lottie: ^3.8.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -83,6 +85,7 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/animation/
     - assets/fonts/OFL-Montserrat.txt
 
   fonts:
